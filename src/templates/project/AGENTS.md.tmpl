@@ -1,0 +1,55 @@
+# AGENTS.md
+
+## Purpose
+
+This document provides guidance for AI agents working in this repository.
+
+## Product Summary
+
+{{PROJECT_NAME}} is a cross-platform CLI tool built with Deno and TypeScript.
+
+## Source of Truth
+
+Use these docs as the primary requirements (in order of precedence):
+
+1. `docs/product/constitution.md` - Core principles and constraints
+2. `docs/product/vision.md` - Product goals and direction
+3. `docs/product/user-stories.md` - User requirements
+4. `docs/features/` - Detailed feature specifications
+5. `docs/development/OVERVIEW.md` - Developer workflow index
+6. `docs/development/TESTING.md` - Test creation and execution guidance
+
+When implementation decisions change behavior, update the relevant docs in the same change set.
+
+## Repo Organization
+
+- `src/` - Source code
+- `src/cli/` - CLI entry points and commands
+- `src/platform/` - Platform-specific adapters
+- `tests/` - Test files (unit, integration, acceptance)
+- `scripts/` - Build and task scripts
+- `docs/` - Documentation
+
+## Quality Bar
+
+- Follow the Constitution principles.
+- Keep behavior consistent across platforms, with platform-specific integrations isolated to adapters.
+- Prefer explicit precondition checks and clear error messages.
+- When adding/changing tests, follow `docs/development/TESTING.md` for layer selection.
+
+## Commit Guidance
+
+- Use conventional commits (e.g., `docs: ...`, `feat: ...`, `fix: ...`).
+- Keep commits small and scoped to a single logical change.
+
+## Naming Rules
+
+- Use `lower-kebab-case` for all new file names and directory names.
+- Explicit filename exceptions: `AGENTS.md` and `README.md`.
+- Keep `deno.json` task names in colon form (e.g., `test:unit`, `build:macos:arm64`).
+- Script filenames: replace `:` with `--` (e.g., task `test:acceptance` maps to `scripts/task--test-acceptance.ts`).
+
+## Configuration Files
+
+- Store tool configuration files in `.config/` when the tool supports custom config paths.
+- This keeps the repository root clean and groups configuration in one place.
