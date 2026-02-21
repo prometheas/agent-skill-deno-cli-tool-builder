@@ -1,0 +1,119 @@
+# ==============================================================================
+# Core Feature Template
+# ==============================================================================
+#
+# PURPOSE:
+#   Use this template for features that test core application functionality
+#   that is platform-independent (runs the same on all operating systems).
+#
+# INSTRUCTIONS:
+#   1. Replace {{FEATURE_NAME}} with your feature name (e.g., "Backup", "Restore")
+#   2. Update the user story (As a... I want... So that...)
+#   3. Define Background steps that apply to ALL scenarios in this file
+#   4. Reference User Story IDs (US-XX) in comments above related scenarios
+#   5. Use DataTables for structured test data (file contents, configurations)
+#
+# GHERKIN BEST PRACTICES:
+#   - Write scenarios from the user's perspective
+#   - Each scenario should test ONE specific behavior
+#   - Use Background for common preconditions (avoid duplication)
+#   - Keep steps declarative ("When a backup is created") not imperative
+#     ("When I click the backup button")
+#   - DataTable columns should have clear, descriptive headers
+#
+# ==============================================================================
+
+@core
+Feature: {{FEATURE_NAME}}
+  As a [type of user]
+  I want [some goal or capability]
+  So that [some reason or benefit]
+
+  # ---------------------------------------------------------------------------
+  # Background
+  # ---------------------------------------------------------------------------
+  # The Background block runs BEFORE each Scenario in this file.
+  # Use it to establish common preconditions that apply to all scenarios.
+  # Keep Background steps minimal - only include truly shared setup.
+  # ---------------------------------------------------------------------------
+
+  Background:
+    Given a standard test environment is configured
+    And the following test data exists:
+      | key         | value                |
+      | config_path | ~/.config/myapp      |
+      | data_path   | ~/.local/share/myapp |
+
+  # ---------------------------------------------------------------------------
+  # Scenarios
+  # ---------------------------------------------------------------------------
+  # Each scenario tests a specific behavior. Reference the User Story ID
+  # (US-XX) in a comment above the scenario for traceability.
+  #
+  # Scenario structure:
+  #   Given - Establish the initial context/state
+  #   When  - Describe the action being tested
+  #   Then  - Assert the expected outcomes
+  #   And   - Continue any of the above (Given/When/Then)
+  # ---------------------------------------------------------------------------
+
+  # US-XX: [User Story Title from requirements]
+  Scenario: [Descriptive name of the behavior being tested]
+    Given [a specific precondition for this scenario]
+    When [the action under test is performed]
+    Then [the expected outcome is observed]
+    And [additional assertions as needed]
+
+  # ---------------------------------------------------------------------------
+  # DataTable Example
+  # ---------------------------------------------------------------------------
+  # DataTables provide structured test data inline with scenarios.
+  # Use them for:
+  #   - File contents and directory structures
+  #   - Configuration options
+  #   - Multiple related inputs/outputs
+  #
+  # The first row contains column headers. Subsequent rows contain data.
+  # ---------------------------------------------------------------------------
+
+  # US-XX: [User Story Title]
+  Scenario: Operation processes multiple items correctly
+    Given the following items exist:
+      | name       | type     | size_kb | modified            |
+      | report.pdf | document | 1024    | 2026-01-15T10:30:00 |
+      | image.png  | media    | 512     | 2026-01-14T08:15:00 |
+      | config.yml | config   | 2       | 2026-01-10T12:00:00 |
+    When the operation is executed
+    Then all items are processed successfully
+    And the processing order matches:
+      | name       | status    |
+      | config.yml | completed |
+      | image.png  | completed |
+      | report.pdf | completed |
+
+  # ---------------------------------------------------------------------------
+  # Error Handling Scenarios
+  # ---------------------------------------------------------------------------
+  # Include scenarios that verify proper error handling behavior.
+  # These ensure the application fails gracefully with helpful messages.
+  # ---------------------------------------------------------------------------
+
+  # US-XX: [Error Handling User Story]
+  Scenario: Error when required resource is missing
+    Given the required resource does not exist
+    When the operation is attempted
+    Then the exit code is non-zero
+    And stderr contains a descriptive error message
+    And no partial output is created
+
+  # ---------------------------------------------------------------------------
+  # Edge Cases
+  # ---------------------------------------------------------------------------
+  # Test boundary conditions and unusual but valid inputs.
+  # ---------------------------------------------------------------------------
+
+  Scenario: Operation handles empty input gracefully
+    Given no items exist
+    When the operation is executed
+    Then the exit code is 0
+    And stdout contains "No items to process"

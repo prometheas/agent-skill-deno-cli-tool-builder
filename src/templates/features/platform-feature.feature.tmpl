@@ -1,0 +1,177 @@
+# ==============================================================================
+# Platform Feature Template
+# ==============================================================================
+#
+# PURPOSE:
+#   Use this template for features that have platform-specific behavior.
+#   Examples: scheduler integration, file system operations, system services.
+#
+# INSTRUCTIONS:
+#   1. Replace {{FEATURE_NAME}} with your feature name (e.g., "Scheduling")
+#   2. Tag each scenario with the appropriate platform: @macos, @linux, @windows
+#   3. Use Scenario Outline with Examples table for behavior that varies by
+#      platform but follows the same pattern
+#   4. Reference User Story IDs (US-XX) in comments above related scenarios
+#
+# PLATFORM TAGS:
+#   @macos   - Runs only on macOS (uses launchd, Cocoa APIs, etc.)
+#   @linux   - Runs only on Linux (uses systemd, cron, etc.)
+#   @windows - Runs only on Windows (uses Task Scheduler, Registry, etc.)
+#
+# When a scenario has no platform tag, it runs on ALL platforms.
+#
+# ==============================================================================
+
+@platform
+Feature: {{FEATURE_NAME}}
+  As a [type of user]
+  I want [platform-specific capability]
+  So that [benefit that applies regardless of platform]
+
+  # ---------------------------------------------------------------------------
+  # Platform-Specific Scenarios
+  # ---------------------------------------------------------------------------
+  # Use platform tags (@macos, @linux, @windows) to indicate which OS a
+  # scenario applies to. Test runners filter scenarios based on these tags.
+  #
+  # Write separate scenarios when:
+  #   - The implementation differs significantly between platforms
+  #   - Platform-specific tools/services are involved (launchd vs systemd)
+  #   - The expected output format varies by platform
+  # ---------------------------------------------------------------------------
+
+  # US-XX: [User Story Title]
+  @macos
+  Scenario: Feature uses macOS-specific implementation
+    Given the application is installed on macOS
+    When the platform-specific operation is performed
+    Then the macOS implementation is used
+    And the expected macOS artifacts are created
+
+  # US-XX: [User Story Title]
+  @linux
+  Scenario: Feature uses Linux-specific implementation
+    Given the application is installed on Linux
+    When the platform-specific operation is performed
+    Then the Linux implementation is used
+    And the expected Linux artifacts are created
+
+  # US-XX: [User Story Title]
+  @windows
+  Scenario: Feature uses Windows-specific implementation
+    Given the application is installed on Windows
+    When the platform-specific operation is performed
+    Then the Windows implementation is used
+    And the expected Windows artifacts are created
+
+  # ---------------------------------------------------------------------------
+  # Scenario Outline with Platform Examples
+  # ---------------------------------------------------------------------------
+  # Use Scenario Outline when the test logic is IDENTICAL across platforms,
+  # but specific values (paths, service names, commands) differ.
+  #
+  # Benefits:
+  #   - Reduces duplication
+  #   - Makes cross-platform coverage explicit
+  #   - Easier to maintain consistent behavior
+  #
+  # The <placeholder> syntax references columns from the Examples table.
+  # Each row in Examples generates a separate test execution.
+  # ---------------------------------------------------------------------------
+
+  # US-XX: [Cross-Platform User Story]
+  Scenario Outline: Operation works correctly on all platforms
+    Given the application is installed on <platform>
+    And the <config_location> configuration exists
+    When the operation is performed
+    Then the <service_type> service is configured
+    And the output is written to <log_location>
+
+    Examples:
+      | platform | config_location          | service_type    | log_location              |
+      | macos    | ~/Library/Preferences    | launchd agent   | ~/Library/Logs            |
+      | linux    | ~/.config                | systemd service | ~/.local/state            |
+      | windows  | %APPDATA%                | scheduled task  | %LOCALAPPDATA%\Logs       |
+
+  # ---------------------------------------------------------------------------
+  # Cross-Platform Behavior Verification
+  # ---------------------------------------------------------------------------
+  # Some scenarios verify that a feature works consistently across all
+  # platforms without needing platform-specific details.
+  # These scenarios have NO platform tag and run everywhere.
+  # ---------------------------------------------------------------------------
+
+  Scenario Outline: Application runs without user interaction on all platforms
+    Given the application is installed on <platform>
+    And no user is logged in interactively
+    When the automated operation is triggered
+    Then the operation completes successfully
+    And no interactive prompts are displayed
+
+    Examples:
+      | platform |
+      | macos    |
+      | linux    |
+      | windows  |
+
+  # ---------------------------------------------------------------------------
+  # Platform-Specific Error Handling
+  # ---------------------------------------------------------------------------
+  # Error scenarios may also need platform-specific versions when:
+  #   - Error messages differ by platform
+  #   - Recovery mechanisms are platform-specific
+  #   - System permissions work differently
+  # ---------------------------------------------------------------------------
+
+  @macos
+  Scenario: Handles permission denied on macOS
+    Given the application lacks required permissions
+    When the operation is attempted
+    Then the exit code is non-zero
+    And stderr mentions "permission" or "sandbox"
+    And guidance for granting permissions is displayed
+
+  @linux
+  Scenario: Handles permission denied on Linux
+    Given the application lacks required permissions
+    When the operation is attempted
+    Then the exit code is non-zero
+    And stderr mentions "permission denied" or "EACCES"
+    And guidance for checking file permissions is displayed
+
+  @windows
+  Scenario: Handles permission denied on Windows
+    Given the application lacks required permissions
+    When the operation is attempted
+    Then the exit code is non-zero
+    And stderr mentions "Access is denied"
+    And guidance for running as administrator is displayed
+
+  # ---------------------------------------------------------------------------
+  # Lifecycle Commands (Platform-Specific)
+  # ---------------------------------------------------------------------------
+  # Commands that manage platform services (start, stop, status) typically
+  # need separate scenarios per platform.
+  # ---------------------------------------------------------------------------
+
+  # US-XX: [Service Lifecycle User Story]
+  @macos
+  Scenario: Status command shows macOS service state
+    Given the service is running
+    When the status command is executed
+    Then stdout displays the launchd agent status
+    And the output includes the service identifier
+
+  @linux
+  Scenario: Status command shows Linux service state
+    Given the service is running
+    When the status command is executed
+    Then stdout displays the systemd timer status
+    And the output includes the timer unit name
+
+  @windows
+  Scenario: Status command shows Windows service state
+    Given the service is running
+    When the status command is executed
+    Then stdout displays the Task Scheduler status
+    And the output includes the task name

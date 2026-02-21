@@ -1,0 +1,124 @@
+# Development Overview
+
+This document is the entry point for contributor and agent-facing development workflows for {{PROJECT_NAME}}.
+
+## Scope
+
+- environment and tooling expectations
+- task naming and task-to-script mapping
+- test suite structure and execution guidance
+- release and packaging commands
+
+## Environment
+
+### Runtime Requirements
+
+- Runtime/tooling: Deno 2
+- Optional local environment management: `flake.nix` + `.envrc` (direnv)
+
+### Deno Installation
+
+Install Deno using one of these methods:
+
+- macOS/Linux:
+  - `curl -fsSL https://deno.land/install.sh | sh`
+- Windows:
+  - `irm https://deno.land/install.ps1 | iex`
+- Homebrew:
+  - `brew install deno`
+
+Verify installation:
+- `deno --version`
+
+## Project Structure
+
+```
+{{PROJECT_NAME}}/
+├── src/                    # Source code
+│   ├── cli/                # CLI entry points and commands
+│   ├── core/               # Core business logic
+│   └── adapters/           # Platform and filesystem adapters
+├── tests/
+│   ├── unit/               # Unit tests
+│   ├── integration/        # Integration tests
+│   └── acceptance/         # Acceptance test support
+│       ├── steps/          # Step definitions
+│       └── support/        # World and helpers
+├── docs/
+│   ├── features/           # Gherkin feature files
+│   └── development/        # Development documentation
+├── scripts/                # Build and task scripts
+├── deno.json               # Deno configuration and tasks
+└── {{BINARY_NAME}}         # Compiled binary (after build)
+```
+
+## Task Conventions
+
+- `deno.json` task names use colon format:
+  - examples: `test:unit`, `test:acceptance:platform:macos`, `release:macos`
+- Script file names under `scripts/` stay lower-kebab-case.
+- For scripts that implement a colon task family, map `:` to `--`:
+  - example task family: `test:acceptance:*`
+  - script: `scripts/task--test-acceptance.ts`
+
+## Common Tasks and Commands
+
+### Linting and Typechecking
+
+- Lint:
+  - `deno task lint`
+  - `deno task lint:markdown`
+- Typecheck:
+  - `deno task typecheck`
+
+### Testing
+
+- Unit + integration:
+  - `deno task test:unit`
+  - `deno task test:integration`
+- Acceptance:
+  - `deno task test:acceptance`
+  - `deno task test:acceptance:platform`
+  - `deno task test:acceptance:platform:macos`
+  - `deno task test:acceptance:platform:linux`
+  - `deno task test:acceptance:platform:windows`
+
+### Building
+
+- Release build tasks:
+  - `deno task release:macos`
+  - `deno task release:linux`
+
+## Development Workflow
+
+### Getting Started
+
+1. Clone the repository
+2. Install Deno 2 (see Environment section)
+3. Run `deno task test:unit` to verify setup
+4. Read `docs/development/TESTING.md` before adding or modifying tests
+
+### Making Changes
+
+1. Create a feature branch from main
+2. Write failing tests first (TDD)
+3. Implement the minimal fix
+4. Run the test suite:
+   - `deno task lint`
+   - `deno task typecheck`
+   - `deno task test:unit`
+   - `deno task test:integration`
+5. Refactor with all suites green
+6. Commit with clear, descriptive messages
+
+### Before Submitting a PR
+
+- `deno task lint`
+- `deno task typecheck`
+- `deno task test:unit`
+- `deno task test:integration`
+- Run relevant acceptance subset for your platform/scope
+
+## Testing
+
+Read `docs/development/TESTING.md` before adding or modifying tests.

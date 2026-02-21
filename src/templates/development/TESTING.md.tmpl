@@ -1,0 +1,122 @@
+# Testing Guide
+
+Use this guide when creating tests, choosing test scope, and running validation for {{PROJECT_NAME}}.
+
+## Test Layers
+
+{{PROJECT_NAME}} uses a three-layer testing strategy to ensure comprehensive coverage while maintaining fast feedback loops.
+
+### Unit Tests
+
+- Location: `tests/unit/`
+- Purpose: pure logic and formatting/parsing behavior
+- Fast feedback, no cross-component orchestration
+- Characteristics:
+  - Run in milliseconds
+  - No external dependencies
+  - Test single functions or small modules
+  - Mock external interfaces
+
+### Integration Tests
+
+- Location: `tests/integration/`
+- Purpose: command behavior across filesystem/config/platform adapters
+- Validates realistic workflows in temporary sandboxes
+- Characteristics:
+  - May take seconds to run
+  - Use real filesystem in temporary directories
+  - Test component interactions
+  - Verify configuration wiring
+
+### Acceptance Tests (Gherkin + Cucumber)
+
+- Features: `docs/features/**/*.feature`
+- Step definitions: `tests/acceptance/steps/`
+- Support/world: `tests/acceptance/support/`
+- Purpose: user-story and scenario-level behavior verification
+- Characteristics:
+  - Test end-to-end user workflows
+  - Written in human-readable Gherkin syntax
+  - Platform-specific scenarios supported (`@macos`, `@linux`, `@windows`)
+  - Validate {{BINARY_NAME}} CLI behavior from user perspective
+
+## When to Add Which Test
+
+### Add/Adjust Unit Tests When:
+
+- You change pure logic (formatting, parsing, retention math, version parsing, helpers)
+- You add new utility functions
+- You modify data transformations
+- You refactor internal algorithms
+
+### Add/Adjust Integration Tests When:
+
+- You change CLI command behavior
+- You modify config wiring
+- You change filesystem workflows
+- You alter archive flows
+- You update adapter implementations
+
+### Add/Adjust Acceptance Tests When:
+
+- User-visible behavior in feature scenarios changes
+- Platform-specific behavior changes (`@macos`, `@linux`, `@windows`)
+- New user-facing features are added
+- CLI output format changes
+
+## TDD Workflow
+
+Follow Test-Driven Development for all changes:
+
+1. Start from failing scenario/expectation first
+2. Add the smallest failing test at the right layer
+3. Implement minimal fix
+4. Refactor with all relevant suites green
+5. Repeat
+
+## Commands
+
+### Unit Tests
+
+- `deno task test:unit`
+
+### Integration Tests
+
+- `deno task test:integration`
+
+### Acceptance Tests
+
+- All acceptance tests:
+  - `deno task test:acceptance`
+- Platform-specific:
+  - `deno task test:acceptance:platform`
+  - `deno task test:acceptance:platform:macos`
+  - `deno task test:acceptance:platform:linux`
+  - `deno task test:acceptance:platform:windows`
+
+## Recommended Run Order
+
+### Typical Local Development
+
+1. `deno task test:unit`
+2. `deno task test:integration`
+
+### Before PR / Merge
+
+1. `deno task lint`
+2. `deno task typecheck`
+3. `deno task test:unit`
+4. `deno task test:integration`
+5. Relevant acceptance subset for your platform/scope
+
+### Before Platform Release
+
+- macOS: `deno task test:acceptance:platform:macos`
+- Linux: `deno task test:acceptance:platform:linux`
+- Windows: `deno task test:acceptance:platform:windows`
+
+## Acceptance Runtime Notes
+
+- Acceptance execution is wrapped by `scripts/task--test-acceptance.ts`
+- Do not copy long raw Cucumber commands unless debugging task-wrapper behavior
+- If a scenario timing issue occurs, adjust step timeout intentionally and keep it scoped
