@@ -1,0 +1,53 @@
+#!/bin/sh
+# postinstall script for {{BINARY_NAME}}
+# This script runs after the .pkg installer extracts files
+
+set -e
+
+BINARY_NAME="{{BINARY_NAME}}"
+INSTALL_DIR="/usr/local/lib/${BINARY_NAME}"
+BIN_DIR="/usr/local/bin"
+
+# Detect architecture
+ARCH=$(uname -m)
+
+case "${ARCH}" in
+    arm64)
+        BINARY_PATH="${INSTALL_DIR}/${BINARY_NAME}-aarch64-apple-darwin"
+        ;;
+    x86_64)
+        BINARY_PATH="${INSTALL_DIR}/${BINARY_NAME}-x86_64-apple-darwin"
+        ;;
+    *)
+        echo "Error: Unsupported architecture: ${ARCH}" >&2
+        exit 1
+        ;;
+esac
+
+# Verify binary exists
+if [ ! -f "${BINARY_PATH}" ]; then
+    echo "Error: Binary not found at ${BINARY_PATH}" >&2
+    exit 1
+fi
+
+# Create bin directory if it doesn't exist
+if [ ! -d "${BIN_DIR}" ]; then
+    mkdir -p "${BIN_DIR}"
+fi
+
+# Remove existing symlink or file if present
+if [ -e "${BIN_DIR}/${BINARY_NAME}" ] || [ -L "${BIN_DIR}/${BINARY_NAME}" ]; then
+    rm -f "${BIN_DIR}/${BINARY_NAME}"
+fi
+
+# Create symlink
+ln -s "${BINARY_PATH}" "${BIN_DIR}/${BINARY_NAME}"
+
+# Verify symlink was created
+if [ ! -L "${BIN_DIR}/${BINARY_NAME}" ]; then
+    echo "Error: Failed to create symlink" >&2
+    exit 1
+fi
+
+echo "${BINARY_NAME} installed successfully"
+exit 0

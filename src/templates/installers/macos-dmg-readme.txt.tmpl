@@ -1,0 +1,53 @@
+{{PROJECT_NAME}}
+================================================================================
+
+Thank you for downloading {{PROJECT_NAME}}!
+
+INSTALLATION
+--------------------------------------------------------------------------------
+
+Option 1: Using the Installer Package (Recommended)
+  1. Double-click the {{BINARY_NAME}}.pkg file
+  2. Follow the installation prompts
+  3. Enter your password when requested
+  4. The installer will automatically detect your Mac's architecture
+     (Apple Silicon or Intel) and install the correct version
+  5. Once complete, open Terminal and run: {{BINARY_NAME}} --help
+
+Option 2: Manual Installation
+  1. Open the "binaries" folder in this disk image
+  2. Copy the appropriate binary for your architecture:
+     - Apple Silicon (M1/M2/M3): {{BINARY_NAME}}-aarch64-apple-darwin
+     - Intel: {{BINARY_NAME}}-x86_64-apple-darwin
+  3. Move the binary to /usr/local/bin/ (or another directory in your PATH)
+  4. Rename the binary to "{{BINARY_NAME}}"
+  5. Make it executable: chmod +x /usr/local/bin/{{BINARY_NAME}}
+
+VERIFYING YOUR ARCHITECTURE
+--------------------------------------------------------------------------------
+
+To check your Mac's architecture, open Terminal and run:
+  uname -m
+
+  - "arm64" means Apple Silicon (use the aarch64 binary)
+  - "x86_64" means Intel (use the x86_64 binary)
+
+GETTING STARTED
+--------------------------------------------------------------------------------
+
+After installation, open Terminal and run:
+  {{BINARY_NAME}} --help
+
+UNINSTALLATION
+--------------------------------------------------------------------------------
+
+To remove {{BINARY_NAME}}, run:
+  sudo rm /usr/local/bin/{{BINARY_NAME}}
+  sudo rm -rf /usr/local/lib/{{BINARY_NAME}}
+
+SUPPORT
+--------------------------------------------------------------------------------
+
+For issues, documentation, and updates, visit the project repository.
+
+================================================================================
