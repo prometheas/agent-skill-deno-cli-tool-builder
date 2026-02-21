@@ -1,0 +1,121 @@
+/**
+ * Unit Test: {{TEST_NAME}}
+ *
+ * This file contains unit tests for {{TEST_NAME}}.
+ * Unit tests focus on testing individual functions or modules in isolation.
+ *
+ * Running tests:
+ *   deno test --allow-read --allow-write path/to/this/file.ts
+ *
+ * Guidance:
+ * - Keep tests focused on a single behavior
+ * - Use descriptive test names that explain what is being tested
+ * - Follow the Arrange-Act-Assert (AAA) pattern
+ * - Mock external dependencies when needed
+ * - Test edge cases and error conditions
+ */
+
+import { assertEquals, assertThrows } from "jsr:@std/assert@1";
+
+// Import the module(s) under test
+// import { functionToTest } from "../../src/module.ts";
+
+// ============================================================================
+// Test Suite: {{TEST_NAME}}
+// ============================================================================
+
+Deno.test("{{TEST_NAME}} - should handle basic case", () => {
+  // Arrange: Set up the test data and preconditions
+  const input = "example";
+  const expected = "example";
+
+  // Act: Execute the code under test
+  const result = input; // Replace with actual function call
+
+  // Assert: Verify the results
+  assertEquals(result, expected);
+});
+
+Deno.test("{{TEST_NAME}} - should handle empty input", () => {
+  // Arrange
+  const input = "";
+
+  // Act
+  const result = input;
+
+  // Assert
+  assertEquals(result, "");
+});
+
+Deno.test("{{TEST_NAME}} - should throw on invalid input", () => {
+  // Arrange
+  const invalidInput = null;
+
+  // Act & Assert: Verify that the function throws
+  assertThrows(
+    () => {
+      // Replace with actual function call that should throw
+      if (invalidInput === null) {
+        throw new Error("Invalid input");
+      }
+    },
+    Error,
+    "Invalid input",
+  );
+});
+
+// ============================================================================
+// Async Tests
+// ============================================================================
+
+Deno.test("{{TEST_NAME}} - should handle async operations", async () => {
+  // Arrange
+  const expected = "async result";
+
+  // Act: Use await for async operations
+  const result = await Promise.resolve(expected);
+
+  // Assert
+  assertEquals(result, expected);
+});
+
+// ============================================================================
+// Grouped Tests with Steps
+// ============================================================================
+
+Deno.test("{{TEST_NAME}} - grouped test with steps", async (t) => {
+  // Shared setup for all steps
+  const sharedState = { count: 0 };
+
+  await t.step("step 1: initialize", () => {
+    sharedState.count = 1;
+    assertEquals(sharedState.count, 1);
+  });
+
+  await t.step("step 2: increment", () => {
+    sharedState.count += 1;
+    assertEquals(sharedState.count, 2);
+  });
+
+  await t.step("step 3: verify final state", () => {
+    assertEquals(sharedState.count, 2);
+  });
+});
+
+// ============================================================================
+// Additional Assertions Reference
+// ============================================================================
+//
+// Common assertions from @std/assert:
+//
+//   assertEquals(actual, expected)      - Deep equality check
+//   assertNotEquals(actual, expected)   - Deep inequality check
+//   assertStrictEquals(actual, expected) - Reference equality (===)
+//   assertThrows(fn, ErrorClass?, msg?) - Verify function throws
+//   assertRejects(asyncFn, ErrorClass?) - Verify async function rejects
+//   assertStringIncludes(str, substring) - String contains check
+//   assertArrayIncludes(arr, items)     - Array contains check
+//   assertMatch(str, regex)             - Regex match check
+//   assert(condition, msg?)             - Truthy assertion
+//
+// ============================================================================

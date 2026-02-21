@@ -1,0 +1,196 @@
+/**
+ * Integration Test: {{TEST_NAME}}
+ *
+ * This file contains integration tests for {{TEST_NAME}}.
+ * Integration tests verify that multiple components work together correctly,
+ * including CLI invocation, file system operations, and external processes.
+ *
+ * Running tests:
+ *   deno test --allow-read --allow-write --allow-run --allow-env path/to/this/file.ts
+ *
+ * Guidance:
+ * - Use temporary directories for isolation
+ * - Always clean up resources in finally blocks
+ * - Test realistic user workflows
+ * - Verify both stdout/stderr output and side effects (files, state)
+ * - Set appropriate timeouts for slow operations
+ */
+
+import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
+import { join } from "jsr:@std/path@1";
+
+// Import CLI runner or main entry point
+// import { runCli } from "../../src/main.ts";
+
+// ============================================================================
+// Test Suite: {{TEST_NAME}}
+// ============================================================================
+
+Deno.test("{{TEST_NAME}} - should complete basic workflow", async () => {
+  // Arrange: Create isolated workspace
+  const tempDir = await Deno.makeTempDir({ prefix: "integration-test-" });
+
+  try {
+    // Set up test fixtures
+    const inputFile = join(tempDir, "input.txt");
+    await Deno.writeTextFile(inputFile, "test content");
+
+    // Act: Invoke CLI or run the integration scenario
+    const command = new Deno.Command("deno", {
+      args: ["run", "--allow-all", "src/main.ts", "command", inputFile],
+      cwd: tempDir,
+      stdout: "piped",
+      stderr: "piped",
+      env: {
+        HOME: tempDir,
+        // Add other environment variables as needed
+      },
+    });
+
+    const output = await command.output();
+    const stdout = new TextDecoder().decode(output.stdout);
+    const stderr = new TextDecoder().decode(output.stderr);
+
+    // Assert: Verify exit code and output
+    assertEquals(output.code, 0, `CLI failed with stderr: ${stderr}`);
+    assertStringIncludes(stdout, "expected output");
+
+    // Assert: Verify side effects (files created, modified, etc.)
+    const outputFile = join(tempDir, "output.txt");
+    const outputContent = await Deno.readTextFile(outputFile);
+    assertEquals(outputContent, "expected content");
+  } finally {
+    // Cleanup: Always remove temp directory
+    await Deno.remove(tempDir, { recursive: true }).catch(() => {
+      // Ignore cleanup errors
+    });
+  }
+});
+
+Deno.test({
+  name: "{{TEST_NAME}} - should handle long-running operations",
+  // Set timeout for slow operations (default is 30 seconds)
+  sanitizeResources: false,
+  sanitizeOps: false,
+}, async () => {
+  const tempDir = await Deno.makeTempDir({ prefix: "integration-test-" });
+
+  try {
+    // Long-running operation test
+    const command = new Deno.Command("deno", {
+      args: ["run", "--allow-all", "src/main.ts", "slow-command"],
+      cwd: tempDir,
+      stdout: "piped",
+      stderr: "piped",
+    });
+
+    const output = await command.output();
+    assertEquals(output.code, 0);
+  } finally {
+    await Deno.remove(tempDir, { recursive: true }).catch(() => {});
+  }
+});
+
+Deno.test("{{TEST_NAME}} - should handle error conditions gracefully", async () => {
+  const tempDir = await Deno.makeTempDir({ prefix: "integration-test-" });
+
+  try {
+    // Create a scenario that should fail
+    const nonExistentPath = join(tempDir, "does-not-exist");
+
+    const command = new Deno.Command("deno", {
+      args: ["run", "--allow-all", "src/main.ts", "command", nonExistentPath],
+      cwd: tempDir,
+      stdout: "piped",
+      stderr: "piped",
+    });
+
+    const output = await command.output();
+    const stderr = new TextDecoder().decode(output.stderr);
+
+    // Assert: Verify appropriate error handling
+    assertEquals(output.code, 1, "Should exit with error code");
+    assertStringIncludes(stderr, "not found");
+  } finally {
+    await Deno.remove(tempDir, { recursive: true }).catch(() => {});
+  }
+});
+
+// ============================================================================
+// Helper Functions
+// ============================================================================
+
+/**
+ * Run CLI and capture output
+ */
+async function runCliCommand(
+  args: string[],
+  options: {
+    cwd: string;
+    env?: Record<string, string>;
+  },
+): Promise<{ stdout: string; stderr: string; exitCode: number }> {
+  const command = new Deno.Command("deno", {
+    args: ["run", "--allow-all", "src/main.ts", ...args],
+    cwd: options.cwd,
+    stdout: "piped",
+    stderr: "piped",
+    env: options.env,
+  });
+
+  const output = await command.output();
+  return {
+    stdout: new TextDecoder().decode(output.stdout),
+    stderr: new TextDecoder().decode(output.stderr),
+    exitCode: output.code,
+  };
+}
+
+/**
+ * Check if a path exists
+ */
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await Deno.stat(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Create directory structure for testing
+ */
+async function createTestFixtures(
+  baseDir: string,
+  files: Record<string, string>,
+): Promise<void> {
+  for (const [relativePath, content] of Object.entries(files)) {
+    const fullPath = join(baseDir, relativePath);
+    const dir = fullPath.substring(0, fullPath.lastIndexOf("/"));
+    await Deno.mkdir(dir, { recursive: true });
+    await Deno.writeTextFile(fullPath, content);
+  }
+}
+
+// ============================================================================
+// Additional Guidance
+// ============================================================================
+//
+// Environment Variables:
+//   Pass custom environment variables to isolate tests:
+//   env: { HOME: tempDir, MY_CONFIG: "test-value" }
+//
+// Timeouts:
+//   For slow operations, use the timeout option:
+//   Deno.test({ name: "...", timeout: 60000 }, async () => { ... });
+//
+// Resource Sanitization:
+//   If tests leak resources, disable sanitizers (use sparingly):
+//   Deno.test({ sanitizeResources: false, sanitizeOps: false }, ...)
+//
+// Parallel Execution:
+//   Integration tests run in parallel by default. Use unique temp dirs
+//   to avoid conflicts between tests.
+//
+// ============================================================================

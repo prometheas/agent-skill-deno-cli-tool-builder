@@ -1,0 +1,68 @@
+const mode = Deno.args[0] ?? "all";
+
+const baseArgs = [
+  "run",
+  "-A",
+  "npm:@cucumber/cucumber@12.6.0",
+  "--import",
+  "tests/acceptance/support/world.ts",
+  "--import",
+  "tests/acceptance/steps/index.ts",
+];
+
+const commandArgs = resolveArgs(mode);
+if (!commandArgs) {
+  console.error(
+    "Usage: deno run -A scripts/task--test-acceptance.ts <all|platform|platform-macos|platform-linux|platform-windows|TAG>",
+  );
+  console.error("");
+  console.error("Modes:");
+  console.error("  all              - Run all acceptance tests");
+  console.error("  platform         - Run all platform-specific tests");
+  console.error("  platform-macos   - Run macOS platform tests");
+  console.error("  platform-linux   - Run Linux platform tests");
+  console.error("  platform-windows - Run Windows platform tests");
+  console.error("  @TAG             - Run tests matching a specific tag");
+  Deno.exit(1);
+}
+
+const out = await new Deno.Command("deno", {
+  args: [...baseArgs, ...commandArgs],
+  stdout: "inherit",
+  stderr: "inherit",
+}).output();
+
+Deno.exit(out.code);
+
+function resolveArgs(selectedMode: string): string[] | null {
+  if (selectedMode === "all") {
+    return ["docs/features/**/*.feature"];
+  }
+
+  if (selectedMode === "platform") {
+    return ["docs/features/platform/*.feature"];
+  }
+
+  if (
+    selectedMode === "platform-macos" || selectedMode === "platform-linux" ||
+    selectedMode === "platform-windows"
+  ) {
+    const osTag = selectedMode.replace("platform-", "");
+    return [
+      "--tags",
+      `@${osTag}`,
+      "docs/features/platform/*.feature",
+    ];
+  }
+
+  // Support running tests by tag (e.g., @smoke, @wip)
+  if (selectedMode.startsWith("@")) {
+    return [
+      "--tags",
+      selectedMode,
+      "docs/features/**/*.feature",
+    ];
+  }
+
+  return null;
+}

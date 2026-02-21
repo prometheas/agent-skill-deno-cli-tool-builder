@@ -1,0 +1,330 @@
+/**
+ * Step Definitions: {{FEATURE_NAME}}
+ *
+ * This file contains Cucumber step definitions for the {{FEATURE_NAME}} feature.
+ * Step definitions map Gherkin steps to executable code.
+ *
+ * Running tests:
+ *   deno test --allow-all features/step_definitions/
+ *
+ * Guidance:
+ * - Keep step definitions focused and reusable
+ * - Use the World for per-scenario state
+ * - Parse DataTables for structured input
+ * - Use meaningful parameter patterns ({string}, {int}, etc.)
+ * - Add After hooks for cleanup
+ */
+
+import {
+  After,
+  Before,
+  Given,
+  Then,
+  When,
+  DataTable,
+} from "npm:@cucumber/cucumber@12";
+import {
+  assert,
+  assertEquals,
+  assertStringIncludes,
+  assertMatch,
+} from "jsr:@std/assert@1";
+import { dirname, join } from "jsr:@std/path@1";
+
+// Import the World type for proper typing
+// import type { ProjectWorld } from "../support/world.ts";
+
+// Import your CLI runner or main entry point
+// import { runCli } from "../../src/main.ts";
+
+// Type alias for World (replace with your actual World type)
+type World = {
+  cwd: string;
+  env: Record<string, string | undefined>;
+  stdout: string;
+  stderr: string;
+  exitCode: number;
+  initWorkspace(): Promise<void>;
+  resolvePath(path: string): string;
+  envWithHome(): Record<string, string | undefined>;
+  cleanup(): Promise<void>;
+};
+
+// ============================================================================
+// Hooks
+// ============================================================================
+
+Before(async function (this: World) {
+  // Initialize a fresh workspace for each scenario
+  await this.initWorkspace();
+});
+
+After(async function (this: World) {
+  // Clean up temporary files after each scenario
+  await this.cleanup();
+});
+
+// ============================================================================
+// Given Steps - Set up preconditions
+// ============================================================================
+
+Given("a clean workspace", async function (this: World) {
+  // Workspace is already initialized by the Before hook
+  // Add any additional setup here
+});
+
+Given("a configuration file exists", async function (this: World) {
+  const configPath = this.resolvePath("config.toml");
+  await Deno.mkdir(dirname(configPath), { recursive: true });
+  await Deno.writeTextFile(configPath, "[settings]\nenabled = true\n");
+});
+
+Given(
+  "a directory containing:",
+  async function (this: World, table: DataTable) {
+    // Parse DataTable with file/content columns
+    // Example:
+    //   | file       | content        |
+    //   | input.txt  | hello world    |
+    //   | data.json  | {"key":"value"}|
+
+    const rows = table.hashes();
+    for (const row of rows) {
+      const filePath = this.resolvePath(row.file);
+      const content = row.content ?? "";
+
+      await Deno.mkdir(dirname(filePath), { recursive: true });
+      await Deno.writeTextFile(filePath, content);
+    }
+  },
+);
+
+Given(
+  "the file {string} contains:",
+  async function (this: World, filename: string, docString: string) {
+    // Handle multi-line content via doc strings
+    const filePath = this.resolvePath(filename);
+    await Deno.mkdir(dirname(filePath), { recursive: true });
+    await Deno.writeTextFile(filePath, docString);
+  },
+);
+
+Given(
+  "environment variable {string} is set to {string}",
+  function (this: World, name: string, value: string) {
+    this.env[name] = value;
+  },
+);
+
+// ============================================================================
+// When Steps - Perform actions
+// ============================================================================
+
+When(
+  "I run the command {string}",
+  { timeout: 30000 },
+  async function (this: World, commandLine: string) {
+    const args = commandLine.split(" ");
+
+    const command = new Deno.Command("deno", {
+      args: ["run", "--allow-all", "src/main.ts", ...args],
+      cwd: this.cwd,
+      stdout: "piped",
+      stderr: "piped",
+      env: this.envWithHome(),
+    });
+
+    const output = await command.output();
+    this.stdout = new TextDecoder().decode(output.stdout);
+    this.stderr = new TextDecoder().decode(output.stderr);
+    this.exitCode = output.code;
+  },
+);
+
+When(
+  "I run the command {string} with options:",
+  { timeout: 30000 },
+  async function (this: World, commandLine: string, table: DataTable) {
+    // Parse options from DataTable
+    // Example:
+    //   | option   | value    |
+    //   | --output | out.txt  |
+    //   | --force  |          |
+
+    const args = commandLine.split(" ");
+    const rows = table.hashes();
+
+    for (const row of rows) {
+      args.push(row.option);
+      if (row.value) {
+        args.push(row.value);
+      }
+    }
+
+    const command = new Deno.Command("deno", {
+      args: ["run", "--allow-all", "src/main.ts", ...args],
+      cwd: this.cwd,
+      stdout: "piped",
+      stderr: "piped",
+      env: this.envWithHome(),
+    });
+
+    const output = await command.output();
+    this.stdout = new TextDecoder().decode(output.stdout);
+    this.stderr = new TextDecoder().decode(output.stderr);
+    this.exitCode = output.code;
+  },
+);
+
+When("I create the file {string}", async function (this: World, filename: string) {
+  const filePath = this.resolvePath(filename);
+  await Deno.mkdir(dirname(filePath), { recursive: true });
+  await Deno.writeTextFile(filePath, "");
+});
+
+// ============================================================================
+// Then Steps - Verify outcomes
+// ============================================================================
+
+Then("the exit code should be {int}", function (this: World, expected: number) {
+  assertEquals(
+    this.exitCode,
+    expected,
+    `Expected exit code ${expected}, got ${this.exitCode}\nstderr: ${this.stderr}`,
+  );
+});
+
+Then("the command should succeed", function (this: World) {
+  assertEquals(
+    this.exitCode,
+    0,
+    `Expected success (exit code 0), got ${this.exitCode}\nstderr: ${this.stderr}`,
+  );
+});
+
+Then("the command should fail", function (this: World) {
+  assert(
+    this.exitCode !== 0,
+    `Expected failure (non-zero exit code), got ${this.exitCode}`,
+  );
+});
+
+Then("stdout should contain {string}", function (this: World, expected: string) {
+  assertStringIncludes(
+    this.stdout,
+    expected,
+    `Expected stdout to contain "${expected}"\nActual stdout: ${this.stdout}`,
+  );
+});
+
+Then("stderr should contain {string}", function (this: World, expected: string) {
+  assertStringIncludes(
+    this.stderr,
+    expected,
+    `Expected stderr to contain "${expected}"\nActual stderr: ${this.stderr}`,
+  );
+});
+
+Then(
+  "stdout should match pattern {string}",
+  function (this: World, pattern: string) {
+    const regex = new RegExp(pattern);
+    assertMatch(
+      this.stdout,
+      regex,
+      `Expected stdout to match /${pattern}/\nActual stdout: ${this.stdout}`,
+    );
+  },
+);
+
+Then(
+  "the file {string} should exist",
+  async function (this: World, filename: string) {
+    const filePath = this.resolvePath(filename);
+    const exists = await pathExists(filePath);
+    assert(exists, `Expected file "${filename}" to exist at ${filePath}`);
+  },
+);
+
+Then(
+  "the file {string} should not exist",
+  async function (this: World, filename: string) {
+    const filePath = this.resolvePath(filename);
+    const exists = await pathExists(filePath);
+    assert(!exists, `Expected file "${filename}" to not exist at ${filePath}`);
+  },
+);
+
+Then(
+  "the file {string} should contain {string}",
+  async function (this: World, filename: string, expected: string) {
+    const filePath = this.resolvePath(filename);
+    const content = await Deno.readTextFile(filePath);
+    assertStringIncludes(
+      content,
+      expected,
+      `Expected "${filename}" to contain "${expected}"`,
+    );
+  },
+);
+
+Then(
+  "the directory {string} should contain {int} files",
+  async function (this: World, dirname: string, count: number) {
+    const dirPath = this.resolvePath(dirname);
+    let fileCount = 0;
+
+    for await (const entry of Deno.readDir(dirPath)) {
+      if (entry.isFile) {
+        fileCount++;
+      }
+    }
+
+    assertEquals(
+      fileCount,
+      count,
+      `Expected ${count} files in "${dirname}", found ${fileCount}`,
+    );
+  },
+);
+
+// ============================================================================
+// Helper Functions
+// ============================================================================
+
+/**
+ * Check if a path exists
+ */
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await Deno.stat(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ============================================================================
+// DataTable Patterns Reference
+// ============================================================================
+//
+// Access DataTable in different ways:
+//
+//   table.hashes()      -> Array of { column: value } objects
+//   table.rows()        -> Array of arrays (raw rows without header)
+//   table.raw()         -> Array of arrays (all rows including header)
+//   table.rowsHash()    -> Object with first column as keys
+//
+// Example for hashes():
+//   Given("files:", function(table: DataTable) {
+//     const files = table.hashes();
+//     // files = [{ name: "a.txt", size: "100" }, { name: "b.txt", size: "200" }]
+//   });
+//
+// Example for rowsHash():
+//   Given("config:", function(table: DataTable) {
+//     const config = table.rowsHash();
+//     // config = { timeout: "30", retries: "3" }
+//   });
+//
+// ============================================================================

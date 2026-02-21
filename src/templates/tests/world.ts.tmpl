@@ -1,0 +1,156 @@
+/**
+ * Cucumber World: {{PROJECT_NAME}}
+ *
+ * This file defines the World class for Cucumber-style BDD tests.
+ * The World provides per-scenario state and helper methods shared
+ * across all step definitions.
+ *
+ * Usage:
+ *   Import this module in your step definition files to ensure
+ *   the World constructor is registered with Cucumber.
+ *
+ * Guidance:
+ * - Add properties for scenario-specific state (paths, outputs, etc.)
+ * - Implement initWorkspace() to reset state between scenarios
+ * - Add helper methods for common operations
+ * - Keep the World focused on state management, not business logic
+ */
+
+import { setWorldConstructor, World } from "npm:@cucumber/cucumber@12";
+import { resolve } from "jsr:@std/path@1";
+
+/**
+ * Custom World class for {{PROJECT_NAME}} scenarios.
+ *
+ * Each scenario gets a fresh instance of this class.
+ * Use this to track per-scenario state like working directories,
+ * command outputs, and test fixtures.
+ */
+export class {{PROJECT_NAME}}World extends World {
+  // ============================================================================
+  // Core State Properties
+  // ============================================================================
+
+  /** Current working directory for the scenario */
+  cwd = "";
+
+  /** Environment variables for CLI invocations */
+  env: Record<string, string | undefined> = {};
+
+  /** Captured stdout from the last command */
+  stdout = "";
+
+  /** Captured stderr from the last command */
+  stderr = "";
+
+  /** Exit code from the last command */
+  exitCode = -1;
+
+  // ============================================================================
+  // Feature-Specific State
+  // ============================================================================
+  // Add properties specific to your application's domain.
+  // Examples:
+  //
+  //   configPath = "";
+  //   outputDir = "";
+  //   lastCreatedFile = "";
+  //   parsedResult: unknown = null;
+
+  // ============================================================================
+  // Lifecycle Methods
+  // ============================================================================
+
+  /**
+   * Initialize the workspace for a new scenario.
+   *
+   * Call this in a Given step or Before hook to set up a clean,
+   * isolated environment for the scenario.
+   */
+  async initWorkspace(): Promise<void> {
+    // Create isolated temp directory for this scenario
+    this.cwd = await Deno.makeTempDir({ prefix: "{{PROJECT_NAME}}-test-" });
+
+    // Set default environment variables
+    this.env = {
+      HOME: this.cwd,
+      // Add other default environment variables as needed
+    };
+
+    // Reset command output state
+    this.stdout = "";
+    this.stderr = "";
+    this.exitCode = -1;
+
+    // Reset feature-specific state
+    // this.configPath = "";
+    // this.outputDir = "";
+  }
+
+  // ============================================================================
+  // Helper Methods
+  // ============================================================================
+
+  /**
+   * Resolve a relative path against the scenario's working directory.
+   *
+   * @param path - Relative path to resolve
+   * @returns Absolute path
+   */
+  resolvePath(path: string): string {
+    return resolve(this.cwd, path);
+  }
+
+  /**
+   * Get environment variables with HOME set to the scenario's cwd.
+   *
+   * Use this when invoking CLI commands to ensure isolation.
+   */
+  envWithHome(): Record<string, string | undefined> {
+    return {
+      HOME: this.cwd,
+      ...this.env,
+    };
+  }
+
+  /**
+   * Clean up scenario resources.
+   *
+   * Call this in an After hook to remove temporary files.
+   * Safe to call even if initialization failed.
+   */
+  async cleanup(): Promise<void> {
+    if (this.cwd) {
+      await Deno.remove(this.cwd, { recursive: true }).catch(() => {
+        // Ignore cleanup errors
+      });
+    }
+  }
+}
+
+// Register the World constructor with Cucumber
+setWorldConstructor({{PROJECT_NAME}}World);
+
+// ============================================================================
+// Usage in Step Definitions
+// ============================================================================
+//
+// Import the World type in your step definition files:
+//
+//   import type { {{PROJECT_NAME}}World } from "../support/world.ts";
+//
+// Then use it in step definitions:
+//
+//   Given("a workspace is initialized", async function(this: {{PROJECT_NAME}}World) {
+//     await this.initWorkspace();
+//   });
+//
+//   When("I run the command {string}", async function(this: {{PROJECT_NAME}}World, cmd: string) {
+//     // Use this.cwd, this.env, etc.
+//   });
+//
+//   Then("the exit code should be {int}", function(this: {{PROJECT_NAME}}World, code: number) {
+//     assertEquals(this.exitCode, code);
+//   });
+//
+// ============================================================================
