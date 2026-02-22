@@ -14,7 +14,7 @@ fi
 
 # Check deno.json tasks use colon format (not underscores)
 # Extract task names from deno.json
-task_names=$(grep -E '^\s+"[^"]+":' "$deno_json" 2>/dev/null | sed -n '/"tasks"/,/^[[:space:]]*}/p' | grep -E '^\s+"[^"]+":' | sed 's/.*"\([^"]*\)".*/\1/' || true)
+task_names=$(grep -E '^\s+"[^"]+":' "$deno_json" 2>/dev/null | sed -n '/"tasks"/,/^[[:space:]]*}/p' | grep -E '^\s+"[^"]+":' | sed 's/^[[:space:]]*"\([^"]*\)".*/\1/' || true)
 
 for task in $task_names; do
     # Skip if task name is "tasks" itself
