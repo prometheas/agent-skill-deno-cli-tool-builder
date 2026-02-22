@@ -36,6 +36,27 @@ Initialize a new Deno CLI project:
 
 This creates the full project structure with governance docs, test scaffolding, and CI workflows.
 
+### Init Options
+
+| Flag | Description | Default |
+|------|-------------|---------|
+| `--name` | Project name (kebab-case) | Required |
+| `--binary` | Binary name | Required |
+| `--platforms` | Target platforms (comma-separated) | `macos,linux,windows` |
+| `--installers` | Installer types | `shell,powershell` |
+| `--bdd-framework` | BDD framework | `cucumber` |
+
+## Phase Detection
+
+The skill automatically detects which phase you're in:
+
+| You are...                                          | Loaded phase                |
+|-----------------------------------------------------|-----------------------------|
+| Defining what the tool does, its principles, stories | `phases/governance.md`      |
+| Writing or updating .feature files                   | `phases/spec-driven-development.md` |
+| Implementing features, fixing bugs, refactoring      | `phases/three-layer-tdd.md` |
+| Compiling binaries, packaging, creating releases     | `phases/build-and-release.md` |
+
 ## Validation
 
 Run validators to check project health:
@@ -48,16 +69,56 @@ Run validators to check project health:
 ./src/scripts/validate-feature-tags.sh   # @core/@platform tags
 ```
 
-## Phase Detection
+## Project Structure
 
-The skill automatically detects which phase you're in:
+```
+src/
+├── SKILL.md                 # Main skill entry point
+├── phases/                  # Phase-specific guidance
+│   ├── governance.md
+│   ├── spec-driven-development.md
+│   ├── three-layer-tdd.md
+│   └── build-and-release.md
+├── templates/               # Project scaffolding templates
+│   ├── governance/
+│   ├── project/
+│   ├── development/
+│   ├── features/
+│   ├── tests/
+│   ├── scripts/
+│   ├── ci/
+│   └── installers/
+├── references/              # Real-world examples
+└── scripts/                 # Validation and init scripts
+tests/                       # Bats test suite
+```
 
-| You are...                                          | Loaded phase                |
-|-----------------------------------------------------|-----------------------------|
-| Defining what the tool does, its principles, stories | `phases/governance.md`      |
-| Writing or updating .feature files                   | `phases/spec-driven-development.md` |
-| Implementing features, fixing bugs, refactoring      | `phases/three-layer-tdd.md` |
-| Compiling binaries, packaging, creating releases     | `phases/build-and-release.md` |
+## Development
+
+This project uses Nix flakes for reproducible development:
+
+```bash
+# Enter development shell (requires Nix with flakes)
+nix develop
+
+# Or with direnv
+direnv allow
+```
+
+### Running Tests
+
+```bash
+# Run all bats tests
+bats tests/*.bats
+
+# Lint shell scripts
+shellcheck src/scripts/*.sh
+```
+
+### Test Coverage
+
+- 48 bats tests covering all validation scripts and init.sh
+- Tests use bats-support and bats-assert (git submodules)
 
 ## Origin
 
