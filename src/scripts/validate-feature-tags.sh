@@ -52,7 +52,6 @@ if [ -d "docs/features/platform" ]; then
             # Check if this is a Scenario line
             if echo "$line" | grep -qE '^[[:space:]]*(Scenario|Scenario Outline):'; then
                 in_scenario=1
-                scenario_line=$line_num
             fi
             # If we found a scenario, check previous lines for platform tags
             if [ "$in_scenario" -eq 1 ]; then
